@@ -1,0 +1,19 @@
+# /etc/systemd/system/ailexity-menu.service
+[Unit]
+Description=Ailexity Digital Menu
+After=network.target
+
+[Service]
+User=menu
+WorkingDirectory=/opt/ailexity-menu
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+Restart=always
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/ailexity-menu
+
+[Install]
+WantedBy=multi-user.target

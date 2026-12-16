@@ -1,0 +1,162 @@
+# Ailexity Digital Menu
+
+Restaurants get a personalised menu that guests open by scanning a table QR code. View only: no ordering, cart or payments.
+
+| Route | Who uses it |
+| --- | --- |
+| `/` | Landing page for restaurant owners |
+| `/m/[slug]` | Public menu (cached, refreshed after every edit) |
+| `/login` | Owner and admin sign-in |
+| `/dashboard` | Owner panel. Admins open any restaurant with `?r={id}` |
+| `/admin` | Super-admin panel |
+
+Built with Next.js 14, TypeScript, Tailwind CSS and SQLite. It runs on one server with no outside services. Everything that must be kept is in one folder:
+
+```
+data/
+  menu.db      accounts, restaurants, menus and scans
+  uploads/     photos
+  backups/     created by npm run backup
+```
+
+The database is created, with Demo Cafe in it, the first time the app is opened.
+
+## Run it on your computer
+
+Needs Node.js 22 or newer.
+
+```bash
+npm install
+npm run admin -- you@example.com   # prints your admin password
+npm run dev                        # http://localhost:3000
+```
+
+## Put it on a server
+
+Use a **Linux** server with at least 2 GB of memory, and point your domain's DNS at it. Do not host it on Windows: Next.js 14 has a critical security hole there with no fix.
+
+Copy the project to the server, then create the settings file:
+
+```bash
+cp .env.example .env    # set the domain and WhatsApp number
+```
+
+### Option A: Docker (simplest)
+
+Includes a web server that sets up HTTPS by itself. Ports 80 and 443 must be free and open.
+
+```bash
+docker compose up -d --build
+docker compose exec app npm run admin -- you@example.com
+```
+
+Update later by copying the new code and running `docker compose up -d --build` again. Data is kept in a Docker volume. `docker compose down -v` deletes that volume, so never use `-v`.
+
+### Option B: Node.js, systemd and nginx
+
+Use this if nginx already runs on the server. Commands assume the project is in `/opt/ailexity-menu`.
+
+```bash
+sudo useradd --system menu
+sudo chown -R menu /opt/ailexity-menu && cd /opt/ailexity-menu
+sudo -u menu env HOME=/tmp npm ci
+sudo -u menu env HOME=/tmp npm run build
+sudo -u menu env HOME=/tmp npm run admin -- you@example.com
+
+sudo cp deploy/ailexity-menu.service /etc/systemd/system/
+sudo systemctl enable --now ailexity-menu
+
+sudo cp deploy/nginx.conf /etc/nginx/sites-available/ailexity-menu   # set your domain in it
+sudo ln -s /etc/nginx/sites-available/ailexity-menu /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d menu.example.com
+```
+
+Update later by copying the new code over the old (keep `data/` and `.env`), repeating `npm ci` and `npm run build`, then `sudo systemctl restart ailexity-menu`.
+
+Run only one copy of the app. Rate limits and cached menus are held by that one process.
+
+### Settings
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Final public domain, such as `menu.example.com`. `https://` is optional |
+| `NEXT_PUBLIC_WHATSAPP` | WhatsApp number with country code, digits only |
+| `DATA_DIR` | Optional. Where to keep the data folder. With systemd, add the folder to `ReadWritePaths` too |
+
+The two `NEXT_PUBLIC_` values are fixed at build time, so build again after changing them.
+
+## Back up
+
+Nobody else holds a copy of this data, so set this up before the first real customer.
+
+`npm run backup` safely copies the live database into `data/backups` and keeps the newest 14. Run it every night with cron:
+
+```cron
+# Docker
+0 3 * * * cd /opt/ailexity-menu && docker compose exec -T app npm run backup
+# Node.js (in the menu user's crontab)
+0 3 * * * cd /opt/ailexity-menu && npm run backup
+```
+
+A backup on the same server is lost if the server is lost. Also copy `data/backups` and `data/uploads` to another machine regularly. With Docker, `docker compose cp app:/data ./menu-data` copies it all out.
+
+To restore: stop the app, replace `menu.db` with a backup file renamed to `menu.db`, delete `menu.db-wal` and `menu.db-shm` if they exist, put `uploads/` back, and start the app.
+
+## Before you launch
+
+- Replace the three testimonial placeholders in `components/landing/faq.tsx`.
+- Replace the placeholder pages `app/privacy/page.tsx` and `app/terms/page.tsx`.
+- Set your Instagram link in `lib/site.ts`. Prices are in the same file.
+- Read the pricing copy in `components/landing/pricing.tsx` and the FAQ against the assumptions below.
+- Scan a QR code from the dashboard with a phone before printing any.
+
+## Everyday tasks
+
+- **Owner forgot their password:** press **New password** next to the restaurant in the admin panel and send them the details. There is no reset email.
+- **Demo Cafe owner login:** run `OWNER_PASSWORD='...' npm run demo-owner -- owner@example.com 9800000000 instagram_name` on the server. It sets the login, phone, WhatsApp and Instagram of the demo store. Run it again to change them.
+- **Admin forgot their password:** run `npm run admin -- you@example.com` on the server again. The same command adds another admin.
+- **Renewal paid:** press **+1 year**. It records one ₹600 renewal and moves the date. Editing the date directly records no payment.
+- **Renewal not paid:** press **Suspend**. Nothing is suspended automatically.
+
+## Changing the look
+
+Brand colours are in `tailwind.config.ts`: black, orange, dark gray and light gray, plus a few tints. New restaurants start with `DEFAULT_THEME` in `lib/color.ts`, and owners can change their own menu colour. The font is Inter Tight, bundled in `app/fonts` under its open licence.
+
+## Changing the database
+
+Add a new numbered file to `db/migrations`, such as `003_add_hours.sql`. It is applied once, the next time the app starts. Never edit or remove a file that has already run on the server.
+
+## Assumptions
+
+**Pricing**
+
+- Lifetime (₹6,000) includes setup and has no yearly fee.
+- A new yearly restaurant gets a renewal date one year after it is created, so the first ₹600 is due then.
+- Estimated revenue is ₹2,500 for each yearly restaurant with setup paid, ₹6,000 for each lifetime restaurant, and ₹600 for each recorded renewal. If a yearly restaurant moves to lifetime, its earlier setup fee is no longer counted.
+
+**Data and access**
+
+- `restaurants.renewals_paid` was added to the requested schema, because revenue per renewal cannot be worked out from the date alone.
+- Owners cannot change their plan, status, billing fields or menu link. The server actions enforce this, not only the interface.
+- Each owner account belongs to one restaurant.
+- Sign-in lasts 30 days. Changing a password signs out other devices. Passwords are stored hashed (scrypt).
+- Wi-Fi details appear on the public menu, so restaurants should use a guest network.
+- Deleting a category deletes its dishes.
+
+**Scans**
+
+- One scan is counted per browser tab session. The landing page preview is not counted.
+- "Today" and "last 7 days" use Indian time.
+- Rate limits are held in memory and reset when the app restarts. Scans allow 30 a minute per IP address, because guests on restaurant Wi-Fi share one. Sign-in allows 10 tries per IP address and 5 per email every 5 minutes.
+
+**Photos and printing**
+
+- Photos are shrunk in the browser, then saved by the server as WebP at 1000px and 400px. JPG, PNG and WebP are accepted.
+- The A5 PDF folds in half into a two-sided tent.
+- Demo dish photos in `public/demo` are CC0 or CC BY. Their authors are listed in `public/demo/credits.txt`, which the footer links to. Keep that link while the photos are in use.
+
+**Libraries and security**
+
+- `better-sqlite3` (database), `sharp` (photos) and `zod` (validation) are used beyond the listed stack.
+- Next.js 14 was requested but no longer gets security fixes, and `npm audit` lists open advisories for it. The built-in image optimizer is switched off here because two critical ones are in it. Others, mostly ways to overload the server, remain until the app moves to a supported version.

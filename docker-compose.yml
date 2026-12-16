@@ -1,0 +1,27 @@
+name: ailexity-menu
+services:
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Set NEXT_PUBLIC_SITE_URL in .env}
+        NEXT_PUBLIC_WHATSAPP: ${NEXT_PUBLIC_WHATSAPP:?Set NEXT_PUBLIC_WHATSAPP in .env}
+    restart: unless-stopped
+    volumes:
+      - data:/data
+
+  # Web server with automatic HTTPS certificates. The app is reachable only through it.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    ports: ["80:80", "443:443"]
+    environment:
+      SITE: ${NEXT_PUBLIC_SITE_URL}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+
+volumes:
+  data:
+  caddy:
