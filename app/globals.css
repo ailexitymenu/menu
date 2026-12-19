@@ -87,6 +87,20 @@
   .bar {
     @apply flex h-16 items-center justify-between gap-2;
   }
+  /* Guest feedback board: cork in a wooden frame, drawn with gradients so there is no image to load. */
+  .corkboard {
+    background-color: #c79a6b;
+    background-image:
+      radial-gradient(rgba(74, 42, 16, 0.24) 1px, transparent 1.6px),
+      radial-gradient(rgba(255, 238, 214, 0.2) 1px, transparent 1.6px),
+      radial-gradient(rgba(112, 66, 30, 0.2) 1.8px, transparent 2.6px),
+      linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.1));
+    background-size: 6px 6px, 9px 9px, 23px 23px, 100% 100%;
+    background-position: 0 0, 4px 3px, 11px 7px, 0 0;
+    border: 12px solid #6f4526;
+    border-image: linear-gradient(135deg, #93603a, #6a4123 35%, #8a5a33 60%, #5a381d) 1;
+    box-shadow: inset 0 3px 14px rgba(0, 0, 0, 0.38), 0 18px 32px -16px rgba(0, 0, 0, 0.5);
+  }
 }
 
 @layer utilities {

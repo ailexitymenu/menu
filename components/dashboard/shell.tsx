@@ -6,9 +6,10 @@ import { useState } from 'react';
 import { logout } from '@/app/login/actions';
 import { daysUntil, formatDate } from '@/lib/format';
 import { contactLink } from '@/lib/site';
-import type { Category, Item, Restaurant, ScanStats } from '@/lib/types';
+import type { Category, FeedbackNote, Item, Restaurant, ScanStats } from '@/lib/types';
 import { ToastProvider } from '../ui/toast';
 import { AccountPanel } from './account-panel';
+import { FeedbackPanel } from './feedback-panel';
 import { MenuEditor } from './menu-editor';
 import { ProfileForm } from './profile-form';
 import { QrPanel } from './qr-panel';
@@ -17,6 +18,7 @@ const TABS = [
   { id: 'menu', label: 'Menu' },
   { id: 'profile', label: 'Details' },
   { id: 'qr', label: 'QR code' },
+  { id: 'feedback', label: 'Feedback' },
   { id: 'account', label: 'Scans' },
 ] as const;
 
@@ -26,14 +28,18 @@ type Props = {
   items: Item[];
   stats: ScanStats;
   asAdmin: boolean;
+  /** Whether a Gemini key is set, so printed menus can be scanned. */
+  menuScan: boolean;
+  feedback: FeedbackNote[];
 };
 
 /** Local state is the source of truth after load; server actions confirm or roll back each change. */
 export function DashboardShell(props: Props) {
-  const { stats, asAdmin } = props;
+  const { stats, asAdmin, menuScan } = props;
   const [restaurant, setRestaurant] = useState(props.restaurant);
   const [categories, setCategories] = useState(props.categories);
   const [items, setItems] = useState(props.items);
+  const [feedback, setFeedback] = useState(props.feedback);
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('menu');
 
   return (
@@ -79,10 +85,20 @@ export function DashboardShell(props: Props) {
       <main className="mx-auto max-w-3xl px-4 pb-24 pt-10">
         <StatusBanner restaurant={restaurant} />
         {tab === 'menu' && (
-          <MenuEditor restaurantId={restaurant.id} categories={categories} items={items} setCategories={setCategories} setItems={setItems} />
+          <MenuEditor
+            restaurantId={restaurant.id}
+            categories={categories}
+            items={items}
+            setCategories={setCategories}
+            setItems={setItems}
+            menuScan={menuScan}
+          />
         )}
         {tab === 'profile' && <ProfileForm restaurant={restaurant} onSaved={setRestaurant} />}
         {tab === 'qr' && <QrPanel restaurant={restaurant} />}
+        {tab === 'feedback' && (
+          <FeedbackPanel restaurantId={restaurant.id} slug={restaurant.slug} notes={feedback} setNotes={setFeedback} />
+        )}
         {tab === 'account' && <AccountPanel restaurant={restaurant} stats={stats} canChangePassword={!asAdmin} />}
       </main>
     </ToastProvider>

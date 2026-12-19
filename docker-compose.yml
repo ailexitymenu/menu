@@ -7,6 +7,10 @@ services:
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Set NEXT_PUBLIC_SITE_URL in .env}
         NEXT_PUBLIC_WHATSAPP: ${NEXT_PUBLIC_WHATSAPP:?Set NEXT_PUBLIC_WHATSAPP in .env}
     restart: unless-stopped
+    environment:
+      # Optional menu-card scanning. Empty hides the feature.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
     volumes:
       - data:/data
 

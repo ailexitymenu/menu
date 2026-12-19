@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { DashboardShell } from '@/components/dashboard/shell';
 import { getViewer } from '@/lib/auth';
 import { getRestaurant, listCategories, listItems } from '@/lib/db';
+import { listFeedback } from '@/lib/feedback';
+import { isScanConfigured } from '@/lib/menu-scan';
 import { getScanStats } from '@/lib/stats';
 
 export const metadata: Metadata = { title: 'Dashboard', robots: { index: false } };
@@ -31,6 +33,8 @@ export default async function DashboardPage({ searchParams }: Props) {
       items={listItems(id)}
       stats={getScanStats(id)}
       asAdmin={isAdmin}
+      menuScan={isScanConfigured()}
+      feedback={listFeedback(id)}
     />
   );
 }

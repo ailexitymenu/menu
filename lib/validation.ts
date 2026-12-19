@@ -32,6 +32,22 @@ export const itemSchema = z.object({
   is_special: z.boolean(),
 });
 
+/** Dishes read from a printed menu, after the owner has checked them. */
+export const importSchema = z
+  .object({
+    ...restaurant,
+    categories: z
+      .array(
+        z.object({
+          name: required(60, 'Category name'),
+          items: z.array(itemSchema.pick({ name: true, description: true, price: true, is_veg: true })).min(1).max(400),
+        }),
+      )
+      .min(1, 'Choose at least one dish to add.')
+      .max(60, 'That is too many categories at once.'),
+  })
+  .refine((v) => v.categories.reduce((n, c) => n + c.items.length, 0) <= 600, 'You can add at most 600 dishes at once.');
+
 export const toggleSchema = z.object({
   ...restaurant,
   id,
@@ -58,6 +74,17 @@ export const profileSchema = z.object({
     .refine((v) => v === null || z.url().safeParse(v).success, 'Enter a full Google review link.'),
   wifi_name: optional(60, 'Wi-Fi name'),
   wifi_password: optional(80, 'Wi-Fi password'),
+});
+
+/** A guest's note for the public feedback board. */
+export const feedbackSchema = z.object({
+  slug: z.string().trim().min(1).max(60),
+  name: required(40, 'Your name'),
+  rating: z.number('Choose a rating.').int().min(1, 'Choose a rating.').max(5, 'Choose a rating.'),
+  // Keeps paragraph breaks but not long runs of empty lines.
+  message: required(300, 'Feedback').transform((v) => v.replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n')),
+  // Hidden from people. Bots that fill every field reveal themselves here.
+  website: z.string().max(200).optional(),
 });
 
 export const passwordSchema = z.object({
@@ -94,6 +121,8 @@ export const adminPatchSchema = z.object({
 export const adminIdSchema = z.object({ id });
 
 export type ItemInput = z.input<typeof itemSchema>;
+export type ImportInput = z.input<typeof importSchema>;
+export type FeedbackInput = z.input<typeof feedbackSchema>;
 export type ProfileInput = z.input<typeof profileSchema>;
 export type CreateRestaurantInput = z.input<typeof createRestaurantSchema>;
 export type AdminPatch = z.input<typeof adminPatchSchema>['patch'];

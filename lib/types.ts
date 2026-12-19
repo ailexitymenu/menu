@@ -44,4 +44,8 @@ export type MenuCategory = Pick<Category, 'id' | 'name'> & { items: Item[] };
 export type Menu = { restaurant: PublicRestaurant; categories: MenuCategory[] };
 export type ScanStats = { today: number; week: number; total: number };
 
+/** A guest's note on the feedback board. Everything here is public. */
+export type FeedbackNote = { id: string; name: string; rating: number; message: string; created_at: string };
+export type FeedbackSummary = { count: number; average: number | null };
+
 export type ActionResult<T = null> = { ok: true; data: T } | { ok: false; error: string };

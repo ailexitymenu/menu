@@ -83,6 +83,8 @@ Run only one copy of the app. Rate limits and cached menus are held by that one 
 | `NEXT_PUBLIC_SITE_URL` | Final public domain, such as `menu.example.com`. `https://` is optional |
 | `NEXT_PUBLIC_WHATSAPP` | WhatsApp number with country code, digits only |
 | `DATA_DIR` | Optional. Where to keep the data folder. With systemd, add the folder to `ReadWritePaths` too |
+| `GEMINI_API_KEY` | Optional. Turns on **Scan menu card** in the owner dashboard. Free key from [Google AI Studio](https://aistudio.google.com/apikey) |
+| `GEMINI_MODEL` | Optional. The Gemini model that reads menu photos. Defaults to `gemini-3.8-flash` |
 
 The two `NEXT_PUBLIC_` values are fixed at build time, so build again after changing them.
 
@@ -118,6 +120,7 @@ To restore: stop the app, replace `menu.db` with a backup file renamed to `menu.
 - **Admin forgot their password:** run `npm run admin -- you@example.com` on the server again. The same command adds another admin.
 - **Renewal paid:** press **+1 year**. It records one ₹600 renewal and moves the date. Editing the date directly records no payment.
 - **Renewal not paid:** press **Suspend**. Nothing is suspended automatically.
+- **Adding a printed menu:** in the dashboard, press **Scan menu card** and pick a photo of each page. Gemini reads the sections, dishes, prices and veg marks, and writes a short description for each dish that has none printed (marked "Written by AI" on the review screen); the owner checks and edits the list, then adds it in one go. Sections with the same name as an existing category are added to it. Photos go to Google and are not saved here. On Google's free tier, Google may use them to improve its products and the daily number of scans is limited for the whole server; each account can scan 30 photos an hour. The key is read when the app starts, so restart after setting it.
 
 ## Changing the look
 

@@ -1,14 +1,15 @@
-const MAX_SIDE = 1000;
-
-/** Shrinks a photo to at most 1000px and re-encodes it. Safari cannot write WebP, so it gets JPEG. */
-export async function compressImage(file: File): Promise<Blob> {
+/**
+ * Shrinks a photo to at most maxSide pixels and re-encodes it. Safari cannot write WebP, so it gets JPEG.
+ * Dish photos use the 1000px default; printed menus need more pixels for the small text.
+ */
+export async function compressImage(file: File, maxSide = 1000, quality = 0.8): Promise<Blob> {
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file);
   } catch {
     throw new Error('This photo could not be opened. Try a JPG or PNG file.');
   }
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(bitmap.width * scale));
   canvas.height = Math.max(1, Math.round(bitmap.height * scale));
@@ -21,7 +22,7 @@ export async function compressImage(file: File): Promise<Blob> {
   bitmap.close();
 
   const encode = (type: string) =>
-    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.8));
+    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
   let blob = await encode('image/webp');
   if (blob?.type !== 'image/webp') blob = await encode('image/jpeg');
   if (!blob) throw new Error('This photo could not be processed.');

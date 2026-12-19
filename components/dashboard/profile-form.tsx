@@ -5,6 +5,7 @@ import { saveProfile } from '@/app/dashboard/actions';
 import { DEFAULT_THEME, themeVars } from '@/lib/color';
 import { uploadImage } from '@/lib/image';
 import type { Restaurant } from '@/lib/types';
+import { BrandName } from '../menu/menu-header';
 import { ImagePicker, type Picked } from '../ui/image-picker';
 import { useToast } from '../ui/toast';
 
@@ -107,9 +108,9 @@ export function ProfileForm({ restaurant, onSaved }: { restaurant: Restaurant; o
               Custom
             </label>
           </div>
-          <div style={themeVars(color)} className="mt-4 bg-[var(--theme)] px-4 py-4 text-[color:var(--on-theme)]">
-            <p className="display text-3xl">{restaurant.name}</p>
-            <p className="text-sm">This is how your menu header will look</p>
+          <div style={themeVars(color)} className="mt-4 border border-line bg-white px-4 pb-4 pt-5">
+            <BrandName name={restaurant.name} className="text-5xl" />
+            <p className="mt-3 text-sm text-ink-soft">This is how your menu header will look</p>
           </div>
         </fieldset>
       </div>

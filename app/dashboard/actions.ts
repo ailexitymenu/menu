@@ -8,8 +8,8 @@ import { hashPassword } from '@/lib/password.mjs';
 import { isAllowedImage, removeImages } from '@/lib/storage';
 import type { ActionResult, Category, Item, Restaurant } from '@/lib/types';
 import {
-  categorySchema, deleteSchema, itemSchema, passwordSchema, profileSchema, reorderSchema, toggleSchema,
-  type ItemInput, type ProfileInput,
+  categorySchema, deleteSchema, importSchema, itemSchema, passwordSchema, profileSchema, reorderSchema, toggleSchema,
+  type ImportInput, type ItemInput, type ProfileInput,
 } from '@/lib/validation';
 
 // Every query below is also limited to the restaurant that open() checked.
@@ -119,6 +119,69 @@ export async function saveItem(input: ItemInput): Promise<ActionResult<Item>> {
     publish();
     if (before && before.image_url !== fields.image_url) await removeImages([before.image_url], restaurantId);
     return saved;
+  });
+}
+
+/**
+ * Adds dishes read from a printed menu in one go. A section whose name matches an existing
+ * category (ignoring case) is added to it; any other section becomes a new category.
+ */
+export async function importMenu(input: ImportInput): Promise<ActionResult<{ categories: Category[]; items: Item[] }>> {
+  return runAction(async () => {
+    const { restaurantId, categories } = importSchema.parse(input);
+    const { publish } = await open(restaurantId);
+
+    const added = transaction(() => {
+      const byName = new Map(
+        all<Category>('select * from categories where restaurant_id = :restaurantId', { restaurantId })
+          .map((c) => [c.name.trim().toLowerCase(), c]),
+      );
+      const newCategories: Category[] = [];
+      const newItems: Item[] = [];
+      for (const group of categories) {
+        const key = group.name.toLowerCase();
+        let category = byName.get(key);
+        if (!category) {
+          category = get<Category>(
+            `insert into categories (id, restaurant_id, name, sort_order)
+             values (:id, :restaurantId, :name,
+               (select coalesce(max(sort_order), 0) + 1 from categories where restaurant_id = :restaurantId))
+             returning *`,
+            { id: randomUUID(), name: group.name, restaurantId },
+          );
+          if (!category) throw new Error('Category insert returned nothing');
+          byName.set(key, category);
+          newCategories.push(category);
+        }
+        let order = nextItemOrder(category.id);
+        for (const item of group.items) {
+          const id = randomUUID();
+          run(
+            `insert into items (id, category_id, restaurant_id, name, description, price, image_url, is_veg, is_available, is_special, sort_order)
+             values (:id, :categoryId, :restaurantId, :name, :description, :price, null, :is_veg, 1, 0, :order)`,
+            { ...item, id, categoryId: category.id, restaurantId, order: order++ },
+          );
+          const saved = getItem(restaurantId, id);
+          if (saved) newItems.push(saved);
+        }
+      }
+      return { categories: newCategories, items: newItems };
+    });
+
+    publish();
+    return added;
+  });
+}
+
+/** Takes a guest's note off the public feedback board. */
+export async function deleteFeedback(input: { restaurantId: string; id: string }): Promise<ActionResult> {
+  return runAction(async () => {
+    const { restaurantId, id } = deleteSchema.parse(input);
+    const { restaurant, publish } = await open(restaurantId);
+    run('delete from feedback where id = :id and restaurant_id = :restaurantId', { id, restaurantId });
+    revalidatePath(`/m/${restaurant.slug}/feedback`);
+    publish();
+    return null;
   });
 }
 

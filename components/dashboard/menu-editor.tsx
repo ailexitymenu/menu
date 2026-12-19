@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, Pencil, Plus, Sparkles, Trash2, UtensilsCrossed } from 'lucide-react';
+import { Camera, ChevronDown, Pencil, Plus, Sparkles, Trash2, UtensilsCrossed } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
 import {
@@ -13,8 +13,10 @@ import { ConfirmModal, Modal } from '../ui/modal';
 import { SortableList } from '../ui/sortable-list';
 import { useToast } from '../ui/toast';
 import { ItemForm } from './item-form';
+import { MenuScan } from './menu-scan';
 
 type Dialog =
+  | { kind: 'scan' }
   | { kind: 'category'; category: Category | null }
   | { kind: 'item'; item: Item | null; categoryId: string }
   | { kind: 'delete-category'; category: Category }
@@ -26,11 +28,12 @@ type Props = {
   items: Item[];
   setCategories: React.Dispatch<React.SetStateAction<Category[]>>;
   setItems: React.Dispatch<React.SetStateAction<Item[]>>;
+  menuScan: boolean;
 };
 
 const iconButton = 'grid h-11 w-10 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-mist';
 
-export function MenuEditor({ restaurantId, categories, items, setCategories, setItems }: Props) {
+export function MenuEditor({ restaurantId, categories, items, setCategories, setItems, menuScan }: Props) {
   const toast = useToast();
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [closed, setClosed] = useState<Record<string, boolean>>({});
@@ -70,11 +73,18 @@ export function MenuEditor({ restaurantId, categories, items, setCategories, set
 
   return (
     <section aria-labelledby="menu-title">
-      <div className="mb-6 flex items-center justify-between gap-3">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h2 id="menu-title" className="title">Your menu</h2>
-        <button type="button" className="btn-primary" onClick={() => setDialog({ kind: 'category', category: null })}>
-          <Plus className="h-4 w-4" aria-hidden="true" /> Add category
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {menuScan && (
+            <button type="button" className="btn-outline" onClick={() => setDialog({ kind: 'scan' })}>
+              <Camera className="h-4 w-4" aria-hidden="true" /> Scan menu card
+            </button>
+          )}
+          <button type="button" className="btn-primary" onClick={() => setDialog({ kind: 'category', category: null })}>
+            <Plus className="h-4 w-4" aria-hidden="true" /> Add category
+          </button>
+        </div>
       </div>
 
       {categories.length === 0 && (
@@ -82,6 +92,14 @@ export function MenuEditor({ restaurantId, categories, items, setCategories, set
           <UtensilsCrossed className="mx-auto h-8 w-8 text-ink-soft" aria-hidden="true" />
           <p className="mt-3 font-semibold">Start with a category</p>
           <p className="mx-auto mt-1 max-w-xs text-sm text-ink-soft">Add one such as Starters or Drinks, then add dishes inside it.</p>
+          {menuScan && (
+            <>
+              <p className="mx-auto mt-6 max-w-xs text-sm text-ink-soft">Have a printed menu? Take photos and add every dish at once.</p>
+              <button type="button" className="btn-primary mt-3" onClick={() => setDialog({ kind: 'scan' })}>
+                <Camera className="h-4 w-4" aria-hidden="true" /> Scan menu card
+              </button>
+            </>
+          )}
         </div>
       )}
 
@@ -138,6 +156,20 @@ export function MenuEditor({ restaurantId, categories, items, setCategories, set
         }}
       </SortableList>
 
+      {dialog?.kind === 'scan' && (
+        <MenuScan
+          restaurantId={restaurantId}
+          existing={categories}
+          existingItems={items}
+          onClose={close}
+          onImported={(added) => {
+            setCategories((list) => [...list, ...added.categories]);
+            setItems((list) => [...list, ...added.items]);
+            close();
+            toast(`${added.items.length} ${added.items.length === 1 ? 'dish' : 'dishes'} added. Your menu is updated.`);
+          }}
+        />
+      )}
       {dialog?.kind === 'category' && (
         <CategoryForm
           restaurantId={restaurantId}
