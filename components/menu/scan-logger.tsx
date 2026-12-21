@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { withBase } from '@/lib/env';
 
 /** Counts one scan per browser tab session. Stores nothing about the visitor. */
 export function ScanLogger({ slug }: { slug: string }) {
@@ -13,7 +14,7 @@ export function ScanLogger({ slug }: { slug: string }) {
     } catch {
       // Storage can be blocked in private mode; the server still rate-limits.
     }
-    fetch('/api/scan', {
+    fetch(withBase('/api/scan'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ slug }),

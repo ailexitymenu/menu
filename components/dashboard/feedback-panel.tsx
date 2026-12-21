@@ -3,6 +3,7 @@
 import { ExternalLink, MessageSquareText, Star, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { deleteFeedback } from '@/app/dashboard/actions';
+import { withBase } from '@/lib/env';
 import { formatDate } from '@/lib/format';
 import type { FeedbackNote } from '@/lib/types';
 import { ConfirmModal } from '../ui/modal';
@@ -25,7 +26,7 @@ export function FeedbackPanel({ restaurantId, slug, notes, setNotes }: Props) {
     <section aria-labelledby="feedback-title">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h2 id="feedback-title" className="title">Guest feedback</h2>
-        <a href={`/m/${slug}/feedback`} target="_blank" rel="noopener" className="btn-outline">
+        <a href={withBase(`/m/${slug}/feedback`)} target="_blank" rel="noopener" className="btn-outline">
           <ExternalLink className="h-4 w-4" aria-hidden="true" /> Open the board
         </a>
       </div>

@@ -26,7 +26,8 @@ const displayRupee = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  // Domain only: Next adds the path to the preview image itself, so including it here would double it.
+  metadataBase: new URL(new URL(SITE_URL).origin),
   title: { default: SITE.product, template: `%s | ${SITE.name}` },
   description: SITE.description,
 };

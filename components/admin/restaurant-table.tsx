@@ -4,6 +4,7 @@ import { Store } from 'lucide-react';
 import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import { renewRestaurant, resetOwnerPassword, updateRestaurant, type Credentials } from '@/app/admin/actions';
+import { withBase } from '@/lib/env';
 import { count, daysUntil } from '@/lib/format';
 import type { ActionResult, Plan, Restaurant } from '@/lib/types';
 import type { AdminPatch } from '@/lib/validation';
@@ -76,7 +77,7 @@ function Row({ row }: { row: AdminRow }) {
     <tr className={`align-middle ${busy ? 'opacity-60' : ''}`} aria-busy={busy}>
       <th scope="row" className="max-w-[14rem] px-4 py-3 font-normal">
         <span className="block truncate font-semibold">{row.name}</span>
-        <a href={`/m/${row.slug}`} target="_blank" rel="noopener" className="block truncate text-ink underline">/m/{row.slug}</a>
+        <a href={withBase(`/m/${row.slug}`)} target="_blank" rel="noopener" className="block truncate text-ink underline">/m/{row.slug}</a>
       </th>
       <td className="px-4 py-3">
         <select

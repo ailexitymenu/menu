@@ -1,3 +1,5 @@
+import { withBase } from './env';
+
 /**
  * Shrinks a photo to at most maxSide pixels and re-encodes it. Safari cannot write WebP, so it gets JPEG.
  * Dish photos use the 1000px default; printed menus need more pixels for the small text.
@@ -30,7 +32,7 @@ export async function compressImage(file: File, maxSide = 1000, quality = 0.8): 
 }
 
 export async function uploadImage(restaurantId: string, blob: Blob): Promise<string> {
-  const response = await fetch(`/api/upload?r=${restaurantId}`, {
+  const response = await fetch(withBase(`/api/upload?r=${restaurantId}`), {
     method: 'POST',
     headers: { 'Content-Type': blob.type },
     body: blob,

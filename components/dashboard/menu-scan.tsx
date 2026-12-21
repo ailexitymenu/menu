@@ -3,6 +3,7 @@
 import { Camera, Loader2, Plus, Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { importMenu } from '@/app/dashboard/actions';
+import { withBase } from '@/lib/env';
 import { compressImage } from '@/lib/image';
 import type { Category, Item } from '@/lib/types';
 import { DietMark } from '../icons';
@@ -45,7 +46,7 @@ const parsePrice = (value: string) => {
 
 async function readPage(restaurantId: string, file: File): Promise<Scanned[]> {
   const photo = await compressImage(file, 2000, 0.85);
-  const response = await fetch(`/api/menu-scan?r=${restaurantId}`, {
+  const response = await fetch(withBase(`/api/menu-scan?r=${restaurantId}`), {
     method: 'POST',
     headers: { 'Content-Type': photo.type },
     body: photo,

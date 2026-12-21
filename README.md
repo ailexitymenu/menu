@@ -80,13 +80,28 @@ Run only one copy of the app. Rate limits and cached menus are held by that one 
 
 | Variable | Value |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Final public domain, such as `menu.example.com`. `https://` is optional |
+| `NEXT_PUBLIC_SITE_URL` | Final public address, such as `menu.example.com` or `https://example.com/menu`. `https://` is optional |
 | `NEXT_PUBLIC_WHATSAPP` | WhatsApp number with country code, digits only |
 | `DATA_DIR` | Optional. Where to keep the data folder. With systemd, add the folder to `ReadWritePaths` too |
 | `GEMINI_API_KEY` | Optional. Turns on **Scan menu card** in the owner dashboard. Free key from [Google AI Studio](https://aistudio.google.com/apikey) |
 | `GEMINI_MODEL` | Optional. The Gemini model that reads menu photos. Defaults to `gemini-3.8-flash` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Both together turn on **Sign in with Google**. See below |
 
 The two `NEXT_PUBLIC_` values are fixed at build time, so build again after changing them.
+
+If the address has a path, such as `/menu`, the whole app moves under it: pages, photos, QR codes and sign-in. Use Option B for this, with the `location /menu` block at the end of `deploy/nginx.conf`. The web server in Option A needs a domain to itself.
+
+### Sign in with Google
+
+Owners and admins can sign in with the Gmail address on their account instead of a password. It never creates an account: an address that is not in the admin panel is turned away.
+
+1. In [Google Cloud](https://console.cloud.google.com/auth/overview), create a project and set up the consent screen. Choose **External** for the audience.
+2. Under **Clients**, create an OAuth client of type **Web application**.
+3. Under **Authorised redirect URIs**, add your `NEXT_PUBLIC_SITE_URL` followed by `/api/auth/google/callback`, such as `https://menu.example.com/api/auth/google/callback`. For your own computer, also add `http://localhost:3000/api/auth/google/callback`. It must match exactly.
+4. Copy the client ID and secret into `.env` and restart the app. With Docker, run `docker compose up -d`.
+5. Under **Audience**, press **Publish app**. Until then, only the test users listed there can sign in.
+
+Only Gmail and Google Workspace addresses work. Owners with any other email use their password.
 
 ## Back up
 
@@ -108,7 +123,7 @@ To restore: stop the app, replace `menu.db` with a backup file renamed to `menu.
 ## Before you launch
 
 - Replace the three testimonial placeholders in `components/landing/faq.tsx`.
-- Replace the placeholder pages `app/privacy/page.tsx` and `app/terms/page.tsx`.
+- Have the privacy policy (`app/privacy/page.tsx`) and terms (`app/terms/page.tsx`) reviewed. The business name, city, email and refund rule they use are under `LEGAL` in `lib/site.ts`.
 - Set your Instagram link in `lib/site.ts`. Prices are in the same file.
 - Read the pricing copy in `components/landing/pricing.tsx` and the FAQ against the assumptions below.
 - Scan a QR code from the dashboard with a phone before printing any.
@@ -144,6 +159,7 @@ Add a new numbered file to `db/migrations`, such as `003_add_hours.sql`. It is a
 - `restaurants.renewals_paid` was added to the requested schema, because revenue per renewal cannot be worked out from the date alone.
 - Owners cannot change their plan, status, billing fields or menu link. The server actions enforce this, not only the interface.
 - Each owner account belongs to one restaurant.
+- Google sign-in matches accounts by email and asks Google only for the email address.
 - Sign-in lasts 30 days. Changing a password signs out other devices. Passwords are stored hashed (scrypt).
 - Wi-Fi details appear on the public menu, so restaurants should use a guest network.
 - Deleting a category deletes its dishes.

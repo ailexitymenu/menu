@@ -1,9 +1,9 @@
 import type { MetadataRoute } from 'next';
-import { SITE_URL } from '@/lib/env';
+import { SITE_URL, withBase } from '@/lib/env';
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: '*', allow: '/', disallow: ['/admin', '/dashboard', '/api/'] },
+    rules: { userAgent: '*', allow: '/', disallow: ['/admin', '/dashboard', '/api/'].map(withBase) },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

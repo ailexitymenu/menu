@@ -12,7 +12,7 @@ export type Viewer = { userId: string; email: string; role: Role; restaurantId: 
 const SESSION_DAYS = 30;
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
-/** Signs the browser in. Call only after the password has been checked. */
+/** Signs the browser in. Call only after the password or Google account has been checked. */
 export function startSession(userId: string) {
   const token = randomBytes(32).toString('base64url');
   const expires = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);

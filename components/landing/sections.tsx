@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import { withBase } from '@/lib/env';
 import { rupees } from '@/lib/format';
 import { contactLink, demoRequestLink, PRICES, SITE } from '@/lib/site';
 import { WhatsAppIcon } from '../icons';
@@ -28,7 +29,7 @@ export function Hero() {
             <a href={demoRequestLink} target="_blank" rel="noopener noreferrer" className={`btn-primary ${bigButton}`}>
               Get a Free Demo Menu <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
-            <a href="/m/demo-cafe" className={`btn-outline ${bigButton}`}>See Live Demo</a>
+            <a href={withBase('/m/demo-cafe')} className={`btn-outline ${bigButton}`}>See Live Demo</a>
           </div>
         </div>
         <HeroVisual />
@@ -132,12 +133,12 @@ export function LiveDemo() {
           <p className="mt-7 max-w-sm leading-relaxed">
             This is a working menu, not a picture. Scroll it, switch categories, search for chai, or show only the veg dishes.
           </p>
-          <a href="/m/demo-cafe" className={`btn-primary mt-8 focus-visible:outline-ink ${bigButton}`}>Open it full screen</a>
+          <a href={withBase('/m/demo-cafe')} className={`btn-primary mt-8 focus-visible:outline-ink ${bigButton}`}>Open it full screen</a>
         </div>
         <div className="mx-auto h-[38.5rem] w-[19.5rem] overflow-hidden rounded-[2.6rem] border-[8px] border-ink bg-ink">
           {/* Rendered at 360px wide and scaled down, so it matches a real phone. */}
           <iframe
-            src="/m/demo-cafe"
+            src={withBase('/m/demo-cafe')}
             title="Live demo menu for Demo Cafe"
             loading="lazy"
             className="h-[45.6rem] w-[22.5rem] origin-top-left scale-[0.8223] border-0"

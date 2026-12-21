@@ -10,6 +10,19 @@ export const SITE = {
   instagramUrl: 'https://www.instagram.com/',
 } as const;
 
+/**
+ * Used by the privacy and terms pages. While any value is still in [brackets], both pages show a draft notice
+ * and stay out of search engines. Change `updated` whenever the wording of either page changes.
+ */
+export const LEGAL = {
+  businessName: 'Ailexity Technology Private Limited',
+  city: 'Pune',
+  email: 'ailexity.info@gmail.com',
+  refunds: 'If you cancel within 48 hours of paying, we refund that payment in full. There is no refund for cancellations after 48 hours.',
+  updated: '2026-12-21',
+};
+export const isLegalDraft = Object.values(LEGAL).some((value) => value.startsWith('['));
+
 export const PRICES = { setup: 2500, yearly: 600, lifetime: 6000 } as const;
 
 export const contactLink = (message: string) =>

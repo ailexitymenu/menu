@@ -9,6 +9,7 @@ import { ScanLogger } from '@/components/menu/scan-logger';
 import { Unavailable } from '@/components/menu/unavailable';
 import { WifiCard } from '@/components/menu/wifi-card';
 import { themeVars } from '@/lib/color';
+import { menuUrl, withBase } from '@/lib/env';
 import { feedbackSummary } from '@/lib/feedback';
 import { getMenu } from '@/lib/menu';
 
@@ -27,13 +28,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: `/m/${params.slug}` },
+    alternates: { canonical: menuUrl(params.slug) },
     openGraph: {
       title,
       description,
-      url: `/m/${params.slug}`,
+      url: menuUrl(params.slug),
       // Social previews do not render SVG.
-      ...(logo_url && !logo_url.endsWith('.svg') ? { images: [logo_url] } : {}),
+      ...(logo_url && !logo_url.endsWith('.svg') ? { images: [withBase(logo_url)] } : {}),
     },
   };
 }

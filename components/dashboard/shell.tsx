@@ -4,6 +4,7 @@ import { ExternalLink, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { logout } from '@/app/login/actions';
+import { withBase } from '@/lib/env';
 import { daysUntil, formatDate } from '@/lib/format';
 import { contactLink } from '@/lib/site';
 import type { Category, FeedbackNote, Item, Restaurant, ScanStats } from '@/lib/types';
@@ -55,7 +56,7 @@ export function DashboardShell(props: Props) {
       <header className="mx-auto max-w-3xl px-4 pt-3">
         <div className="bar">
           <h1 className="min-w-0 flex-1 display truncate pt-1 text-3xl sm:text-[2.75rem]">{restaurant.name}</h1>
-          <a href={`/m/${restaurant.slug}`} target="_blank" rel="noopener" className="btn-primary px-4">
+          <a href={withBase(`/m/${restaurant.slug}`)} target="_blank" rel="noopener" className="btn-primary px-4">
             <ExternalLink className="h-4 w-4" aria-hidden="true" /> View menu
           </a>
           <form action={logout}>
