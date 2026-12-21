@@ -120,6 +120,7 @@ To restore: stop the app, replace `menu.db` with a backup file renamed to `menu.
 - **Admin forgot their password:** run `npm run admin -- you@example.com` on the server again. The same command adds another admin.
 - **Renewal paid:** press **+1 year**. It records one ₹600 renewal and moves the date. Editing the date directly records no payment.
 - **Renewal not paid:** press **Suspend**. Nothing is suspended automatically.
+- **Printing QR codes:** in the dashboard, open **QR code** and scroll to **Print on A4**. Pick 1, 2 or 4 codes on a page, then **Print** or **Download PDF**. Each one has the restaurant name, the code and "See our menu", with dashed lines to cut along. Set `NEXT_PUBLIC_SITE_URL` to the live domain first, because the code contains that address.
 - **Adding a printed menu:** in the dashboard, press **Scan menu card** and pick a photo of each page. Gemini reads the sections, dishes, prices and veg marks, and writes a short description for each dish that has none printed (marked "Written by AI" on the review screen); the owner checks and edits the list, then adds it in one go. Sections with the same name as an existing category are added to it. Photos go to Google and are not saved here. On Google's free tier, Google may use them to improve its products and the daily number of scans is limited for the whole server; each account can scan 30 photos an hour. The key is read when the app starts, so restart after setting it.
 
 ## Changing the look

@@ -103,6 +103,26 @@
   }
 }
 
+/* A page made for the printer (see QrPrint). Hidden on screen; on paper it is the only thing shown. */
+.print-page {
+  display: none;
+}
+@media print {
+  body:has(> .print-page) > :not(.print-page) {
+    display: none !important;
+  }
+  .print-page {
+    display: block;
+    position: fixed;
+    inset: 0;
+  }
+  .print-page img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
 @layer utilities {
   .no-scrollbar {
     scrollbar-width: none;

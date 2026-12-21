@@ -66,7 +66,7 @@ export function DashboardShell(props: Props) {
         </div>
       </header>
       <nav aria-label="Dashboard" className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
-        <div className="mx-auto grid max-w-3xl grid-cols-4 px-4 sm:flex sm:gap-8">
+        <div className="mx-auto grid max-w-3xl grid-cols-5 px-4 sm:flex sm:gap-8">
           {TABS.map(({ id, label }) => (
             <button
               key={id}
