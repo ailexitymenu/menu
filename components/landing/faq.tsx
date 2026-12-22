@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react';
 import { rupees } from '@/lib/format';
 import { PRICES } from '@/lib/site';
+import type { PublicTestimonial } from '@/lib/types';
 import { heading, small, wrap } from './sections';
 
 export const FAQS = [
@@ -35,23 +36,21 @@ export function Faq() {
   );
 }
 
-// Placeholder content. Replace each entry with a real, approved customer quote.
-const testimonials = [
-  ['[Replace: customer quote 1]', '[Owner name]', '[Restaurant, city]'],
-  ['[Replace: customer quote 2]', '[Owner name]', '[Restaurant, city]'],
-  ['[Replace: customer quote 3]', '[Owner name]', '[Restaurant, city]'],
-];
-
-export function Testimonials() {
+/** Owner quotes, managed by the super admin in the admin panel. Hidden entirely while there are none to show. */
+export function Testimonials({ items }: { items: PublicTestimonial[] }) {
+  if (items.length === 0) return null;
   return (
-    <section className={`${wrap} py-20 sm:py-28`} aria-labelledby="testimonials-title">
+    <section id="testimonials" className={`${wrap} scroll-mt-12 py-20 sm:py-28`} aria-labelledby="testimonials-title">
       <h2 id="testimonials-title" className={heading}>What owners <span className="text-accent">say</span></h2>
       <ul className="mt-12 grid gap-x-8 gap-y-10 md:grid-cols-3">
-        {testimonials.map(([quote, name, place]) => (
-          <li key={quote} className="border-t border-ink pt-5">
+        {items.map(({ id, quote, name, place }) => (
+          <li key={id} className="border-t border-ink pt-5">
             <figure className="flex h-full flex-col justify-between gap-10">
-              <blockquote className="text-lg leading-relaxed">{quote}</blockquote>
-              <figcaption className="text-sm"><span className="block font-semibold">{name}</span><span className="text-ink-soft">{place}</span></figcaption>
+              <blockquote className="break-words text-lg leading-relaxed">&ldquo;{quote}&rdquo;</blockquote>
+              <figcaption className="text-sm">
+                <span className="block font-semibold">{name}</span>
+                {place && <span className="text-ink-soft">{place}</span>}
+              </figcaption>
             </figure>
           </li>
         ))}

@@ -5,6 +5,7 @@ import { logout } from '@/app/login/actions';
 import { CreateRestaurant } from '@/components/admin/create-restaurant';
 import { GeminiSettings } from '@/components/admin/gemini-settings';
 import { RestaurantTable, type AdminRow } from '@/components/admin/restaurant-table';
+import { TestimonialsManager } from '@/components/admin/testimonials-manager';
 import { Logo } from '@/components/logo';
 import { ToastProvider } from '@/components/ui/toast';
 import { getViewer, isSuperAdmin } from '@/lib/auth';
@@ -12,6 +13,7 @@ import { all } from '@/lib/db';
 import { count, rupees } from '@/lib/format';
 import { geminiSettingsView } from '@/lib/menu-scan';
 import { PRICES } from '@/lib/site';
+import { listTestimonials } from '@/lib/testimonials';
 
 export const metadata: Metadata = { title: 'Admin', robots: { index: false } };
 export const dynamic = 'force-dynamic';
@@ -66,7 +68,12 @@ export default async function AdminPage() {
           </div>
           <RestaurantTable rows={rows} />
         </section>
-        {isSuperAdmin(viewer) && <GeminiSettings initial={geminiSettingsView()} />}
+        {isSuperAdmin(viewer) && (
+          <>
+            <TestimonialsManager initial={listTestimonials()} />
+            <GeminiSettings initial={geminiSettingsView()} />
+          </>
+        )}
       </main>
     </ToastProvider>
   );

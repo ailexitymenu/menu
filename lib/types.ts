@@ -48,6 +48,17 @@ export type ScanStats = { today: number; week: number; total: number };
 export type FeedbackNote = { id: string; name: string; rating: number; message: string; created_at: string };
 export type FeedbackSummary = { count: number; average: number | null };
 
+/** An owner quote for the landing page. place is the restaurant and city, such as "Spice Route, Pune". */
+export type Testimonial = {
+  id: string;
+  quote: string;
+  name: string;
+  place: string | null;
+  is_visible: boolean;
+  sort_order: number;
+};
+export type PublicTestimonial = Pick<Testimonial, 'id' | 'quote' | 'name' | 'place'>;
+
 /** Where a server setting's value comes from: saved in the admin panel, the server's .env, or the built-in default. */
 export type SettingSource = 'admin' | 'env' | 'default';
 /** Menu-scanning settings as the super admin sees them. Never carries the API key itself. */

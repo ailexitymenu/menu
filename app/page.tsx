@@ -7,8 +7,12 @@ import { Pricing, Savings } from '@/components/landing/pricing';
 import { Features, FinalCta, FloatingWhatsApp, Hero, HowItWorks, LiveDemo, Problems } from '@/components/landing/sections';
 import { SITE_URL } from '@/lib/env';
 import { SITE } from '@/lib/site';
+import { listPublicTestimonials } from '@/lib/testimonials';
 
 const title = 'Digital QR Menu for Restaurants in India | Ailexity';
+
+// Served from the cache. Testimonial changes in the admin panel rebuild it at once; this catches the first deploy.
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -31,7 +35,7 @@ export default function Home() {
         <LiveDemo />
         <Pricing />
         <Savings />
-        <Testimonials />
+        <Testimonials items={listPublicTestimonials()} />
         <Faq />
         <FinalCta />
       </main>

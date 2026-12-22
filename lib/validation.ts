@@ -120,6 +120,25 @@ export const adminPatchSchema = z.object({
 });
 export const adminIdSchema = z.object({ id });
 
+/** Most quotes the admin panel accepts. The landing page shows them three to a row. */
+export const MAX_TESTIMONIALS = 30;
+
+/**
+ * An owner quote for the landing page. It shows as one paragraph inside quotation marks the page adds, so line
+ * breaks are folded and any marks pasted around it are dropped.
+ */
+export const testimonialSchema = z.object({
+  id: id.optional(),
+  quote: required(400, 'Quote')
+    .transform((v) => v.replace(/\s+/g, ' ').replace(/^["“”]+|["“”]+$/g, '').trim())
+    .refine((v) => v.length > 0, 'Quote is required.'),
+  name: required(60, 'Name'),
+  place: optional(80, 'Restaurant and city'),
+  is_visible: z.boolean(),
+});
+export const testimonialVisibilitySchema = z.object({ id, is_visible: z.boolean() });
+export const testimonialReorderSchema = z.object({ ids: z.array(id).min(1).max(MAX_TESTIMONIALS) });
+
 // Model names go into Google's URL, so only the characters real ones use. "models/" is dropped if pasted with it.
 const MODEL_NAME = /^[a-z0-9][a-z0-9.-]{1,79}$/i;
 const modelName = (v: string) => v.trim().replace(/^models\//i, '');
@@ -159,5 +178,6 @@ export type FeedbackInput = z.input<typeof feedbackSchema>;
 export type ProfileInput = z.input<typeof profileSchema>;
 export type CreateRestaurantInput = z.input<typeof createRestaurantSchema>;
 export type AdminPatch = z.input<typeof adminPatchSchema>['patch'];
+export type TestimonialInput = z.input<typeof testimonialSchema>;
 export type GeminiSettingsInput = z.input<typeof geminiSettingsSchema>;
 export type GeminiTestInput = z.input<typeof geminiTestSchema>;

@@ -126,7 +126,7 @@ To restore: stop the app, replace `menu.db` with a backup file renamed to `menu.
 
 ## Before you launch
 
-- Replace the three testimonial placeholders in `components/landing/faq.tsx`.
+- Add real owner quotes under **Testimonials** in the admin panel (super admin only), with each owner's permission. The "What owners say" section stays off the home page until at least one is shown. Changes appear on the site straight away.
 - Have the privacy policy (`app/privacy/page.tsx`) and terms (`app/terms/page.tsx`) reviewed. The business name, city, email and refund rule they use are under `LEGAL` in `lib/site.ts`.
 - Set your Instagram link in `lib/site.ts`. Prices are in the same file.
 - Read the pricing copy in `components/landing/pricing.tsx` and the FAQ against the assumptions below.
