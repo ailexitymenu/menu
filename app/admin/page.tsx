@@ -3,12 +3,14 @@ import { LogOut } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { logout } from '@/app/login/actions';
 import { CreateRestaurant } from '@/components/admin/create-restaurant';
+import { GeminiSettings } from '@/components/admin/gemini-settings';
 import { RestaurantTable, type AdminRow } from '@/components/admin/restaurant-table';
 import { Logo } from '@/components/logo';
 import { ToastProvider } from '@/components/ui/toast';
-import { getViewer } from '@/lib/auth';
+import { getViewer, isSuperAdmin } from '@/lib/auth';
 import { all } from '@/lib/db';
 import { count, rupees } from '@/lib/format';
+import { geminiSettingsView } from '@/lib/menu-scan';
 import { PRICES } from '@/lib/site';
 
 export const metadata: Metadata = { title: 'Admin', robots: { index: false } };
@@ -64,6 +66,7 @@ export default async function AdminPage() {
           </div>
           <RestaurantTable rows={rows} />
         </section>
+        {isSuperAdmin(viewer) && <GeminiSettings initial={geminiSettingsView()} />}
       </main>
     </ToastProvider>
   );

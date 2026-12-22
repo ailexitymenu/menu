@@ -85,9 +85,13 @@ Run only one copy of the app. Rate limits and cached menus are held by that one 
 | `DATA_DIR` | Optional. Where to keep the data folder. With systemd, add the folder to `ReadWritePaths` too |
 | `GEMINI_API_KEY` | Optional. Turns on **Scan menu card** in the owner dashboard. Free key from [Google AI Studio](https://aistudio.google.com/apikey) |
 | `GEMINI_MODEL` | Optional. The Gemini model that reads menu photos. Defaults to `gemini-3.8-flash` |
+| `GEMINI_FALLBACK_MODELS` | Optional. Models tried, in order, when that one is overloaded or out of free quota. Comma-separated. Defaults to `gemini-3.5-flash-lite`; `none` turns it off |
+| `SUPER_ADMIN_EMAILS` | Optional. Admin emails, comma-separated, that can change the menu-scanning AI settings in the admin panel. Defaults to `ailexity.menu@gmail.com` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Both together turn on **Sign in with Google**. See below |
 
 The two `NEXT_PUBLIC_` values are fixed at build time, so build again after changing them.
+
+The super admin can also change the Gemini key and models under **Menu scanning** in the admin panel, with a **Test** button that tries each model. Values saved there take priority over `.env` and apply to the next scan without a restart; clearing a field goes back to `.env`. A saved key is kept in the database, so backups of `data/` contain it too.
 
 If the address has a path, such as `/menu`, the whole app moves under it: pages, photos, QR codes and sign-in. Use Option B for this, with the `location /menu` block at the end of `deploy/nginx.conf`. The web server in Option A needs a domain to itself.
 

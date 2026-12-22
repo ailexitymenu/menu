@@ -48,4 +48,19 @@ export type ScanStats = { today: number; week: number; total: number };
 export type FeedbackNote = { id: string; name: string; rating: number; message: string; created_at: string };
 export type FeedbackSummary = { count: number; average: number | null };
 
+/** Where a server setting's value comes from: saved in the admin panel, the server's .env, or the built-in default. */
+export type SettingSource = 'admin' | 'env' | 'default';
+/** Menu-scanning settings as the super admin sees them. Never carries the API key itself. */
+export type GeminiSettingsView = {
+  key: { hint: string | null; source: SettingSource };
+  /** The .env file has a key, so removing the saved one keeps scanning on. */
+  envHasKey: boolean;
+  model: ModelSetting;
+  fallbackModels: ModelSetting;
+  lastChange: { at: string; by: string | null } | null;
+};
+/** saved is null when the admin panel has no value, and whenEmpty applies. */
+export type ModelSetting = { saved: string | null; whenEmpty: string; whenEmptyFrom: Exclude<SettingSource, 'admin'> };
+export type GeminiModelCheck = { model: string; ok: boolean; message: string; ms: number };
+
 export type ActionResult<T = null> = { ok: true; data: T } | { ok: false; error: string };

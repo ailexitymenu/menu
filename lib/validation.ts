@@ -120,9 +120,44 @@ export const adminPatchSchema = z.object({
 });
 export const adminIdSchema = z.object({ id });
 
+// Model names go into Google's URL, so only the characters real ones use. "models/" is dropped if pasted with it.
+const MODEL_NAME = /^[a-z0-9][a-z0-9.-]{1,79}$/i;
+const modelName = (v: string) => v.trim().replace(/^models\//i, '');
+const modelList = z
+  .string()
+  .trim()
+  .max(300, 'That list of models is too long.')
+  .transform((v) => (v.toLowerCase() === 'none' ? 'none' : v.split(',').map(modelName).filter(Boolean).join(', ')))
+  .refine((v) => v === '' || v === 'none' || v.split(', ').every((m) => MODEL_NAME.test(m)), 'Model names look like gemini-3.5-flash-lite, separated by commas.');
+
+/** Empty model fields mean "use the .env value or the default". */
+const geminiModels = {
+  model: z
+    .string()
+    .max(80, 'That model name is too long.')
+    .transform(modelName)
+    .refine((v) => v === '' || MODEL_NAME.test(v), 'Model names look like gemini-3.8-flash.'),
+  fallbackModels: modelList,
+};
+const apiKey = z
+  .string()
+  .trim()
+  .regex(/^[\x21-\x7e]{20,300}$/, 'That does not look like a Gemini API key. Copy it again from Google AI Studio.');
+
+export const geminiSettingsSchema = z.object({
+  ...geminiModels,
+  /** A new key to save, or null to keep the current one. */
+  apiKey: apiKey.nullable(),
+  removeApiKey: z.boolean(),
+});
+/** What the Test button checks: the form as typed, with null meaning the key in use now. */
+export const geminiTestSchema = z.object({ ...geminiModels, apiKey: apiKey.nullable() });
+
 export type ItemInput = z.input<typeof itemSchema>;
 export type ImportInput = z.input<typeof importSchema>;
 export type FeedbackInput = z.input<typeof feedbackSchema>;
 export type ProfileInput = z.input<typeof profileSchema>;
 export type CreateRestaurantInput = z.input<typeof createRestaurantSchema>;
 export type AdminPatch = z.input<typeof adminPatchSchema>['patch'];
+export type GeminiSettingsInput = z.input<typeof geminiSettingsSchema>;
+export type GeminiTestInput = z.input<typeof geminiTestSchema>;

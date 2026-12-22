@@ -2,14 +2,18 @@
 
 import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
-import { UserError, endSessions, requireAdmin, runAction } from '@/lib/auth';
+import { UserError, endSessions, requireAdmin, requireSuperAdmin, runAction } from '@/lib/auth';
 import { get, getRestaurant, run, transaction } from '@/lib/db';
 import { DEFAULT_THEME } from '@/lib/color';
 import { addYears, todayIST } from '@/lib/format';
+import { checkGeminiModels, currentGeminiKey, geminiSettingsView, unsavedValue } from '@/lib/menu-scan';
 import { hashPassword, temporaryPassword } from '@/lib/password.mjs';
-import type { ActionResult } from '@/lib/types';
+import { rateLimit } from '@/lib/rate-limit';
+import { readSettings, writeSetting } from '@/lib/settings';
+import type { ActionResult, GeminiModelCheck, GeminiSettingsView } from '@/lib/types';
 import {
-  adminIdSchema, adminPatchSchema, createRestaurantSchema, type AdminPatch, type CreateRestaurantInput,
+  adminIdSchema, adminPatchSchema, createRestaurantSchema, geminiSettingsSchema, geminiTestSchema,
+  type AdminPatch, type CreateRestaurantInput, type GeminiSettingsInput, type GeminiTestInput,
 } from '@/lib/validation';
 
 export type Credentials = { name: string; slug: string; email: string; password: string };
@@ -91,5 +95,57 @@ export async function renewRestaurant(input: { id: string }): Promise<ActionResu
     });
     revalidatePath('/admin');
     return null;
+  });
+}
+
+/** Changes the menu-scanning AI key and models. An empty model field goes back to the .env value or the default. */
+export async function saveGeminiSettings(
+  input: GeminiSettingsInput,
+): Promise<ActionResult<{ view: GeminiSettingsView; changed: string[] }>> {
+  return runAction(async () => {
+    const viewer = await requireSuperAdmin();
+    const { apiKey, removeApiKey, model, fallbackModels } = geminiSettingsSchema.parse(input);
+    const changed: string[] = [];
+    transaction(() => {
+      const saved = readSettings(['gemini_api_key', 'gemini_model', 'gemini_fallback_models']);
+      const save = (key: 'gemini_model' | 'gemini_fallback_models', value: string, label: string) => {
+        if ((saved.get(key)?.value ?? '') === value) return;
+        writeSetting(key, value || null, viewer.email);
+        changed.push(label);
+      };
+      if (apiKey) {
+        if (saved.get('gemini_api_key')?.value !== apiKey) {
+          writeSetting('gemini_api_key', apiKey, viewer.email);
+          changed.push('API key');
+        }
+      } else if (removeApiKey && saved.has('gemini_api_key')) {
+        writeSetting('gemini_api_key', null, viewer.email);
+        changed.push('API key removed');
+      }
+      save('gemini_model', model, 'main model');
+      save('gemini_fallback_models', fallbackModels, 'fallback models');
+    });
+    // Never log the key itself.
+    if (changed.length) console.info(`Menu scanning settings changed by ${viewer.email}: ${changed.join(', ')}`);
+    revalidatePath('/dashboard'); // Shows or hides "Scan menu card" for owners
+    return { view: geminiSettingsView(), changed };
+  });
+}
+
+/** Tries the key and models as typed in the form, before or after saving. */
+export async function testGeminiSettings(input: GeminiTestInput): Promise<ActionResult<GeminiModelCheck[]>> {
+  return runAction(async () => {
+    const viewer = await requireSuperAdmin();
+    const { apiKey, model, fallbackModels } = geminiTestSchema.parse(input);
+    const key = apiKey ?? currentGeminiKey();
+    if (!key) throw new UserError('Add an API key first.');
+    // Each test spends a little of the free daily quota.
+    if (!rateLimit(`gemini-test:${viewer.userId}`, 20, 10 * 60_000))
+      throw new UserError('That is a lot of tests in a few minutes. Wait a while and try again.');
+    return checkGeminiModels(
+      key,
+      model || unsavedValue('gemini_model').value,
+      fallbackModels || unsavedValue('gemini_fallback_models').value,
+    );
   });
 }

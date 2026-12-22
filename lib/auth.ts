@@ -67,6 +67,22 @@ export async function requireAdmin(): Promise<Viewer> {
   return viewer;
 }
 
+/** Admins who can also change server settings, such as the menu-scanning AI key. */
+const SUPER_ADMINS = () =>
+  (process.env.SUPER_ADMIN_EMAILS?.trim() || 'ailexity.menu@gmail.com')
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+
+export const isSuperAdmin = (viewer: Viewer | null) =>
+  viewer?.role === 'admin' && SUPER_ADMINS().includes(viewer.email.toLowerCase());
+
+export async function requireSuperAdmin(): Promise<Viewer> {
+  const viewer = await requireAdmin();
+  if (!isSuperAdmin(viewer)) throw new UserError('Only the super admin can change these settings.');
+  return viewer;
+}
+
 export async function requireRestaurantAccess(restaurantId: string): Promise<Viewer> {
   const viewer = await getViewer();
   if (!viewer) throw new UserError('Your session has ended. Please sign in again.');
